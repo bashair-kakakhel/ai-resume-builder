@@ -1,0 +1,81 @@
+{% set order = content.sectionOrder or [] %}
+{% set hidden = content.hiddenSections or [] %}
+{% if "summary" not in hidden and content.summary %}
+  <h2>Professional Summary</h2>
+  <p>{{ content.summary }}</p>
+{% endif %}
+{% if "education" not in hidden and content.education %}
+  <h2>Education</h2>
+  {% for item in content.education %}
+    <div class="item">
+      <div class="row"><strong>{{ item.degree }} {{ item.fieldOfStudy }}</strong><span>{{ item.startDate }} – {{ "Present" if item.currentlyStudying else item.endDate }}</span></div>
+      <div class="muted">{{ item.institution }}{% if item.location %} · {{ item.location }}{% endif %}{% if item.gpa %} · {{ item.gpa }}{% endif %}</div>
+      {% if item.coursework %}<div>Coursework: {{ item.coursework }}</div>{% endif %}
+      {% if item.description %}<div>{{ item.description }}</div>{% endif %}
+    </div>
+  {% endfor %}
+{% endif %}
+{% if template_id != "modern-executive" and "skills" not in hidden and content.skills %}
+  <h2>Skills</h2>
+  <div class="skills">{% for skill in content.skills %}<span>{{ skill.name }}{% if skill.proficiency %} · {{ skill.proficiency }}{% endif %}</span>{% endfor %}</div>
+{% endif %}
+{% if "projects" not in hidden and content.projects %}
+  <h2>Projects</h2>
+  {% for item in content.projects %}
+    <div class="item">
+      <div class="row"><strong>{{ item.name }}</strong><span>{{ item.startDate }} – {{ item.endDate }}</span></div>
+      <div class="muted">{{ item.role }}{% if item.technologies %} · {{ item.technologies }}{% endif %}</div>
+      {% if item.description %}<div>{{ item.description }}</div>{% endif %}
+      {% if item.contributions %}<div>{{ item.contributions }}</div>{% endif %}
+      {% if item.githubUrl %}<div><a href="{{ item.githubUrl }}">{{ item.githubUrl }}</a></div>{% endif %}
+      {% if item.liveUrl %}<div><a href="{{ item.liveUrl }}">{{ item.liveUrl }}</a></div>{% endif %}
+    </div>
+  {% endfor %}
+{% endif %}
+{% if "experience" not in hidden and content.experience %}
+  <h2>Experience</h2>
+  {% for item in content.experience %}
+    <div class="item">
+      <div class="row"><strong>{{ item.jobTitle }} · {{ item.company }}</strong><span>{{ item.startDate }} – {{ "Present" if item.currentlyWorking else item.endDate }}</span></div>
+      <div class="muted">{{ item.employmentType }}{% if item.location %} · {{ item.location }}{% endif %}</div>
+      {% if item.responsibilities %}<div>{{ item.responsibilities }}</div>{% endif %}
+      {% if item.achievements %}<div>{{ item.achievements }}</div>{% endif %}
+    </div>
+  {% endfor %}
+{% endif %}
+{% if "internships" not in hidden and content.internships %}
+  <h2>Internships</h2>
+  {% for item in content.internships %}
+    <div class="item">
+      <div class="row"><strong>{{ item.title }} · {{ item.organization }}</strong><span>{{ item.duration }}</span></div>
+      {% if item.responsibilities %}<div>{{ item.responsibilities }}</div>{% endif %}
+      {% if item.technologies %}<div class="muted">{{ item.technologies }}</div>{% endif %}
+    </div>
+  {% endfor %}
+{% endif %}
+{% if "certifications" not in hidden and content.certifications %}
+  <h2>Certifications</h2>
+  {% for item in content.certifications %}
+    <div class="item"><strong>{{ item.name }}</strong> · {{ item.issuer }} {% if item.issueDate %}· {{ item.issueDate }}{% endif %}</div>
+  {% endfor %}
+{% endif %}
+{% if "achievements" not in hidden and content.achievements %}
+  <h2>Achievements</h2>
+  {% for item in content.achievements %}
+    <div class="item"><strong>{{ item.title }}</strong>{% if item.organization %} · {{ item.organization }}{% endif %}{% if item.description %}<div>{{ item.description }}</div>{% endif %}</div>
+  {% endfor %}
+{% endif %}
+{% for key, label in [("languages","Languages"),("volunteer","Volunteer Experience"),("leadership","Leadership"),("publications","Publications"),("workshops","Workshops"),("conferences","Conferences"),("references","References"),("interests","Interests")] %}
+  {% if key not in hidden and content.get(key) %}
+    <h2>{{ label }}</h2>
+    {% for item in content.get(key) %}
+      <div class="item">{{ item.name or item.title or item.role or item }}{% if item.proficiency %} · {{ item.proficiency }}{% endif %}{% if item.description %} — {{ item.description }}{% endif %}</div>
+    {% endfor %}
+  {% endif %}
+{% endfor %}
+{% if "custom" not in hidden %}
+  {% for section in content.customSections or [] %}
+    <h2>{{ section.title }}</h2>
+    <div>{{ section.content }}</div>
+  {% endfor %}
+{% endif %}
