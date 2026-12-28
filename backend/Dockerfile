@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /app
-COPY requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt && python -m playwright install --with-deps chromium
+COPY requirements.txt requirements-dev.txt /app/
+RUN pip install --no-cache-dir -r requirements-dev.txt && python -m playwright install --with-deps chromium
 COPY . /app/backend
 WORKDIR /app/backend
 ENV PYTHONPATH=/app/backend

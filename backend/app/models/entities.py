@@ -64,6 +64,7 @@ class UserProfile(Base, TimestampMixin):
     portfolio_url: Mapped[str] = mapped_column(String(300), default="")
     website_url: Mapped[str] = mapped_column(String(300), default="")
     avatar_path: Mapped[str] = mapped_column(String(400), default="")
+    avatar_data: Mapped[str] = mapped_column(Text, default="")
     theme: Mapped[str] = mapped_column(String(20), default="system")
     default_template_id: Mapped[str] = mapped_column(String(50), default="professional-classic")
     default_font: Mapped[str] = mapped_column(String(80), default="Inter")

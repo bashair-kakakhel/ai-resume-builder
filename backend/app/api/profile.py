@@ -1,3 +1,5 @@
+import base64
+from io import BytesIO
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, UploadFile
@@ -44,6 +46,20 @@ def update_profile(payload: ProfileUpdate, db: DbSession = Depends(get_db), user
     return profile_payload(user)
 
 
+def _processed_avatar(data: bytes) -> bytes:
+    try:
+        with Image.open(BytesIO(data)) as image:
+            image.verify()
+        with Image.open(BytesIO(data)) as image:
+            image = image.convert("RGB")
+            image.thumbnail((512, 512))
+            buffer = BytesIO()
+            image.save(buffer, format="JPEG", quality=85)
+            return buffer.getvalue()
+    except Exception as exc:
+        raise AppError("The uploaded file is not a valid image.") from exc
+
+
 @router.post("/avatar")
 async def upload_avatar(
     file: UploadFile = File(...),
@@ -55,20 +71,22 @@ async def upload_avatar(
     data = await file.read()
     if len(data) > settings.max_upload_mb * 1024 * 1024:
         raise AppError("Image exceeds the maximum upload size.")
-    upload_dir = Path(settings.upload_dir)
-    upload_dir.mkdir(parents=True, exist_ok=True)
-    filename = f"{user.id}{ALLOWED_TYPES[file.content_type]}"
-    path = upload_dir / filename
-    path.write_bytes(data)
-    with Image.open(path) as image:
-        image.verify()
-    with Image.open(path) as image:
-        image = image.convert("RGB")
-        image.thumbnail((512, 512))
-        image.save(path)
-    if user.profile:
-        user.profile.avatar_path = filename
-        db.commit()
+    processed = _processed_avatar(data)
+    profile = user.profile or UserProfile(user_id=user.id)
+    profile.avatar_data = "data:image/jpeg;base64," + base64.b64encode(processed).decode("ascii")
+    profile.avatar_path = ""
+    if not settings.on_vercel:
+        try:
+            upload_dir = Path(settings.upload_dir)
+            upload_dir.mkdir(parents=True, exist_ok=True)
+            filename = f"{user.id}.jpg"
+            (upload_dir / filename).write_bytes(processed)
+            profile.avatar_path = filename
+        except OSError:
+            profile.avatar_path = ""
+    db.add(profile)
+    db.commit()
+    db.refresh(user)
     return profile_payload(user)
 
 
@@ -84,11 +102,13 @@ def avatar_file(filename: str, user: User = Depends(get_current_user)):
 
 @router.delete("/avatar")
 def delete_avatar(db: DbSession = Depends(get_db), user: User = Depends(get_current_user)):
-    if user.profile and user.profile.avatar_path:
-        path = Path(settings.upload_dir) / user.profile.avatar_path
-        if path.exists():
-            path.unlink()
+    if user.profile:
+        if user.profile.avatar_path:
+            path = Path(settings.upload_dir) / user.profile.avatar_path
+            if path.exists():
+                path.unlink()
         user.profile.avatar_path = ""
+        user.profile.avatar_data = ""
         db.commit()
     return profile_payload(user)
 

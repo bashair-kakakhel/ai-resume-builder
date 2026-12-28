@@ -10,10 +10,14 @@ from app.schemas.auth import LoginRequest, ProfilePublic, SignupRequest
 from app.services.email_service import send_password_reset_email
 
 
-def avatar_url(path: str) -> str:
-    if not path:
+def avatar_url(profile: UserProfile | None) -> str:
+    if not profile:
         return ""
-    return f"/api/v1/profile/avatar-file/{path}"
+    if profile.avatar_data:
+        return profile.avatar_data
+    if profile.avatar_path:
+        return f"/api/v1/profile/avatar-file/{profile.avatar_path}"
+    return ""
 
 
 def profile_payload(user: User) -> ProfilePublic:
@@ -30,7 +34,7 @@ def profile_payload(user: User) -> ProfilePublic:
         github_url=profile.github_url if profile else "",
         portfolio_url=profile.portfolio_url if profile else "",
         website_url=profile.website_url if profile else "",
-        avatar_url=avatar_url(profile.avatar_path) if profile else "",
+        avatar_url=avatar_url(profile),
         theme=profile.theme if profile else "system",
         default_template_id=profile.default_template_id if profile else "professional-classic",
         default_font=profile.default_font if profile else "Inter",

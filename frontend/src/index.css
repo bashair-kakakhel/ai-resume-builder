@@ -19,35 +19,43 @@ html.dark body {
 }
 
 .card {
-  @apply rounded-2xl bg-white shadow-card border border-slate-200/80;
+  @apply rounded-xl border border-line bg-white shadow-card;
 }
 
 html.dark .card {
-  @apply bg-slate-900 border-slate-800;
+  @apply border-slate-800 bg-slate-900;
 }
 
 .btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50;
 }
 
 .btn-primary {
-  @apply btn bg-primary text-white hover:bg-indigo-600;
+  @apply btn bg-primary text-white hover:bg-[#183e6d];
 }
 
 .btn-secondary {
-  @apply btn bg-white text-ink border border-slate-200 hover:bg-slate-50;
+  @apply btn border border-line bg-white text-ink hover:bg-slate-50;
 }
 
 html.dark .btn-secondary {
-  @apply bg-slate-900 text-slate-100 border-slate-700 hover:bg-slate-800;
+  @apply border-slate-700 bg-slate-900 text-slate-100 hover:bg-slate-800;
+}
+
+.btn-ghost {
+  @apply btn text-muted hover:bg-slate-100 hover:text-ink;
+}
+
+html.dark .btn-ghost {
+  @apply hover:bg-slate-800 hover:text-slate-100;
 }
 
 .input {
-  @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-indigo-100;
+  @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15;
 }
 
 html.dark .input {
-  @apply bg-slate-950 border-slate-700 text-slate-100;
+  @apply border-slate-700 bg-slate-950 text-slate-100;
 }
 
 .label {
@@ -56,4 +64,24 @@ html.dark .input {
 
 html.dark .label {
   @apply text-slate-300;
+}
+
+.page-title {
+  @apply font-display text-2xl font-semibold tracking-tight;
+}
+
+.badge {
+  @apply inline-flex items-center rounded-full border border-line bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600;
+}
+
+html.dark .badge {
+  @apply border-slate-700 bg-slate-800 text-slate-300;
+}
+
+.preview-frame {
+  @apply overflow-hidden rounded-2xl border border-line bg-slate-100 shadow-lift;
+}
+
+html.dark .preview-frame {
+  @apply border-slate-800 bg-slate-900;
 }

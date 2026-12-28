@@ -6,7 +6,7 @@ if (-not (Test-Path ".env")) {
   Copy-Item ".env.example" ".env"
 }
 
-python -m pip install -r backend/requirements.txt
+python -m pip install -r backend/requirements-dev.txt
 python -m playwright install chromium
 python backend/scripts/generate_dataset.py
 python backend/scripts/preprocess_dataset.py

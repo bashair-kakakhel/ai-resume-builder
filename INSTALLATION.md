@@ -17,7 +17,7 @@ copy .env.example .env
 2. Install backend dependencies and Chromium:
 
 ```powershell
-python -m pip install -r backend/requirements.txt
+python -m pip install -r backend/requirements-dev.txt
 python -m playwright install chromium
 ```
 
@@ -57,7 +57,7 @@ copy .env.example .env
 docker compose up --build
 ```
 
-PostgreSQL is used in Compose. Local manual setup uses SQLite.
+PostgreSQL is used in Compose. Local manual setup uses SQLite. Production deploys to Vercel with Neon; see `DEPLOYMENT.md`.
 
 ## Tests
 

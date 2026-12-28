@@ -1,0 +1,11 @@
+.venv
+venv
+frontend/node_modules
+frontend/dist
+backend/data
+backend/uploads
+backend/.pytest_cache
+**/*.db
+docs/sample-resumes
+datasets/raw
+.git

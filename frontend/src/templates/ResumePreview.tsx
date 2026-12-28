@@ -15,7 +15,7 @@ function dates(start?: string, end?: string, current?: boolean) {
 export function ResumePreview({ resume, content, settings }: Props) {
   const hidden = new Set(content.hiddenSections || settings.hidden_sections || []);
   const personal = content.personal;
-  const accent = settings.accent_color || "#4F46E5";
+  const accent = settings.accent_color || "#1D4E89";
   const twoCol = resume.template_id === "modern-executive";
   const pageWidth = settings.page_size === "Letter" ? 816 : 794;
   const pageHeight = settings.page_size === "Letter" ? 1056 : 1123;

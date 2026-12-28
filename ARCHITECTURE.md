@@ -6,7 +6,7 @@ ResumeForge AI uses a modular client-server architecture.
 flowchart LR
   Browser[React SPA] --> API[FastAPI /api/v1]
   API --> Auth[Session and CSRF]
-  API --> DB[(SQLite or PostgreSQL)]
+  API --> DB[(SQLite locally or Neon Postgres on Vercel)]
   API --> AI[Hybrid AI Engine]
   API --> Docs[PDF and DOCX Export]
   AI --> Dataset[Synthetic Knowledge Base]
@@ -20,6 +20,7 @@ flowchart LR
 - Services: authentication, resume persistence, export
 - AI: preprocessing, recommendation, writing, scoring
 - Persistence: SQLAlchemy models and Alembic migrations
+- Hosting: Vercel serves the Vite SPA and FastAPI together; Neon stores production data
 
 ## Resume document model
 

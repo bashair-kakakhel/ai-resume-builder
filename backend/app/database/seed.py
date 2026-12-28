@@ -53,20 +53,37 @@ def seed_demo_user(db: DbSession) -> None:
     db.commit()
 
 
+def _dataset_path():
+    from pathlib import Path
+    import os
+
+    from app.core.config import BACKEND_DIR, ROOT_DIR
+
+    dataset_env = os.getenv("DATASET_PATH", "").strip()
+    candidates = [
+        Path(dataset_env) if dataset_env else None,
+        BACKEND_DIR / "datasets" / "processed" / "cleaned_profiles.json",
+        ROOT_DIR / "datasets" / "processed" / "cleaned_profiles.json",
+    ]
+    for path in candidates:
+        if path and path.exists():
+            return path
+    return None
+
+
 def seed_dataset_if_present(db: DbSession) -> None:
     if db.query(DatasetProfile).count() > 0:
         recommender.fit_from_db(db)
         return
-    from pathlib import Path
     import json
 
-    path = Path(__file__).resolve().parents[3] / "datasets" / "processed" / "cleaned_profiles.json"
-    if not path.exists():
+    path = _dataset_path()
+    if path is None:
         recommender.fit_from_records([])
         return
     records = json.loads(path.read_text(encoding="utf-8"))
-    for record in records:
-        db.add(
+    db.add_all(
+        [
             DatasetProfile(
                 profile_code=record["profile_id"],
                 split=record.get("split", "development"),
@@ -87,7 +104,9 @@ def seed_dataset_if_present(db: DbSession) -> None:
                 professional_summary=record.get("professional_summary", ""),
                 profile_text=record.get("profile_text", ""),
             )
-        )
+            for record in records
+        ]
+    )
     db.commit()
     recommender.fit_from_db(db)
 

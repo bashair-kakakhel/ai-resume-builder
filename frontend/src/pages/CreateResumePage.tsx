@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { PageHeader } from "../components/PageHeader";
 import { api } from "../services/api";
 import { TARGET_ROLES } from "../types/resume";
 
@@ -33,10 +34,15 @@ export function CreateResumePage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="font-display text-2xl font-semibold">Create Resume</h1>
-      <p className="mt-1 text-sm text-muted">Step {step} of 3</p>
+      <PageHeader title="Create resume" description="Set the role and template before opening the editor." />
+      <div className="mb-6 flex gap-2">
+        {[1, 2].map((item) => (
+          <div key={item} className={`h-1.5 flex-1 rounded-full ${step >= item ? "bg-primary" : "bg-slate-200 dark:bg-slate-800"}`} />
+        ))}
+      </div>
+      <p className="mb-4 text-sm text-muted">Step {step} of 2</p>
       {step === 1 ? (
-        <form className="card mt-6 space-y-4 p-6" onSubmit={(e) => { e.preventDefault(); setStep(2); }}>
+        <form className="card space-y-4 p-6" onSubmit={(e) => { e.preventDefault(); setStep(2); }}>
           <div><label className="label">Resume title</label><input className="input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required /></div>
           <div><label className="label">Target job role</label>
             <select className="input" value={form.target_role} onChange={(e) => setForm({ ...form, target_role: e.target.value })}>
@@ -62,12 +68,12 @@ export function CreateResumePage() {
         </form>
       ) : null}
       {step === 2 ? (
-        <div className="mt-6 space-y-4">
+        <div className="space-y-4">
           <div className="grid gap-3 md:grid-cols-2">
             {(templates.data || []).map((template: any) => (
               <button key={template.id} className={`card p-4 text-left ${form.template_id === template.id ? "ring-2 ring-primary" : ""}`} onClick={() => setForm({ ...form, template_id: template.id })}>
                 <p className="font-medium">{template.name}</p>
-                <p className="text-sm text-muted">{template.description}</p>
+                <p className="mt-1 text-sm text-muted">{template.description}</p>
               </button>
             ))}
           </div>

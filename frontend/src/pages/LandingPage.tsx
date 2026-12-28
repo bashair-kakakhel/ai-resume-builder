@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { CheckCircle2, FileOutput, LayoutTemplate, ScanSearch, Sparkles, Wand2 } from "lucide-react";
 import { ResumePreview } from "../templates/ResumePreview";
 import type { ResumeContent, ResumeSettings } from "../types/resume";
 
@@ -42,7 +43,7 @@ const sampleSettings: ResumeSettings = {
   font_family: "Inter",
   font_size: 11,
   heading_size: 14,
-  accent_color: "#4F46E5",
+  accent_color: "#1D4E89",
   line_spacing: 1.35,
   page_margin: 16,
   page_size: "A4",
@@ -52,58 +53,80 @@ const sampleSettings: ResumeSettings = {
 };
 
 const features = [
-  "AI Professional Summary",
-  "Smart Bullet Point Generator",
-  "Role-Based Skill Recommendations",
-  "Real-Time Resume Preview",
-  "Professional Templates",
-  "Resume Quality Analysis",
-  "PDF and DOCX Export",
-  "Multiple Resume Versions",
+  { title: "Factual AI writing", text: "Improve summaries and bullet points using only the experience you entered.", icon: Sparkles },
+  { title: "Role-based skills", text: "See recommended skills for the target role, then confirm each one before adding it.", icon: Wand2 },
+  { title: "Live resume preview", text: "Edit on the left and review a print-ready page on the right as you type.", icon: LayoutTemplate },
+  { title: "Quality analysis", text: "Get a structured score for completeness, clarity, and missing sections.", icon: ScanSearch },
+  { title: "Six templates", text: "Switch layouts without losing content, including ATS-oriented and executive designs.", icon: CheckCircle2 },
+  { title: "PDF and DOCX export", text: "Download a named resume file when the required contact details are complete.", icon: FileOutput },
 ];
 
 export function LandingPage() {
   return (
     <div>
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2">
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
         <div>
-          <h1 className="font-display text-4xl font-semibold leading-tight md:text-5xl">Build a Resume That Represents Your Potential.</h1>
-          <p className="mt-4 max-w-xl text-lg text-muted">
-            Create professional, personalized resumes with intelligent writing assistance, role-based recommendations and customizable templates.
+          <p className="badge">Built for students, graduates, and professionals</p>
+          <h1 className="mt-4 font-display text-4xl font-semibold leading-tight tracking-tight md:text-5xl">Build a Resume That Represents Your Potential.</h1>
+          <p className="mt-4 max-w-xl text-lg leading-8 text-muted">
+            Create a clear, role-specific resume with live preview, factual writing assistance, and templates designed for real applications.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link className="btn-primary" to="/signup">Create My Resume</Link>
-            <Link className="btn-secondary" to="/templates">Explore Templates</Link>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link className="btn-primary" to="/signup">Create my resume</Link>
+            <Link className="btn-secondary" to="/templates">Explore templates</Link>
           </div>
+          <dl className="mt-8 grid max-w-lg grid-cols-3 gap-4 text-sm">
+            <div><dt className="text-muted">Templates</dt><dd className="mt-1 font-semibold">6 layouts</dd></div>
+            <div><dt className="text-muted">Export</dt><dd className="mt-1 font-semibold">PDF & DOCX</dd></div>
+            <div><dt className="text-muted">AI policy</dt><dd className="mt-1 font-semibold">No invented facts</dd></div>
+          </dl>
         </div>
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 p-4 dark:border-slate-800">
-          <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted">Sample data preview — not a real candidate</p>
-          <div className="origin-top scale-[0.48] md:scale-[0.52]">
-            <ResumePreview resume={{ title: "Sample Resume", target_role: "Frontend Developer", template_id: "professional-classic" }} content={sampleContent} settings={sampleSettings} />
+        <div className="preview-frame p-5">
+          <div className="mb-3 flex items-center justify-between text-xs text-muted">
+            <span>Live sample preview</span>
+            <span>Not a real candidate</span>
           </div>
-        </div>
-      </section>
-      <section id="features" className="mx-auto max-w-6xl px-4 py-12">
-        <h2 className="font-display text-3xl font-semibold">Features</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {features.map((feature) => (
-            <div key={feature} className="card p-5">
-              <h3 className="font-medium">{feature}</h3>
-              <p className="mt-2 text-sm text-muted">Available inside the signed-in workspace and connected to the live application services.</p>
+          <div className="mx-auto h-[430px] w-full max-w-[400px] overflow-hidden rounded-lg bg-white shadow-card sm:h-[520px]">
+            <div className="origin-top-left scale-[0.40] sm:scale-[0.48]">
+              <ResumePreview resume={{ title: "Sample Resume", target_role: "Frontend Developer", template_id: "professional-classic" }} content={sampleContent} settings={sampleSettings} />
             </div>
-          ))}
+          </div>
         </div>
       </section>
-      <section id="how" className="mx-auto max-w-6xl px-4 py-12">
-        <h2 className="font-display text-3xl font-semibold">How It Works</h2>
-        <ol className="mt-6 grid gap-4 md:grid-cols-5">
-          {["Create an account.", "Enter your professional information.", "Improve your resume using AI.", "Select a template.", "Download your resume."].map((step, index) => (
+
+      <section id="features" className="border-y border-line bg-white py-16 dark:border-slate-800 dark:bg-slate-950">
+        <div className="mx-auto max-w-6xl px-4">
+          <h2 className="font-display text-3xl font-semibold tracking-tight">Everything needed for a complete application</h2>
+          <p className="mt-2 max-w-2xl text-muted">The workspace covers drafting, review, templates, and export in one place.</p>
+          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {features.map((feature) => (
+              <div key={feature.title} className="card p-5">
+                <feature.icon className="text-primary" size={20} />
+                <h3 className="mt-3 font-medium">{feature.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">{feature.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="how" className="mx-auto max-w-6xl px-4 py-16">
+        <h2 className="font-display text-3xl font-semibold tracking-tight">How it works</h2>
+        <ol className="mt-8 grid gap-4 md:grid-cols-5">
+          {["Create an account.", "Enter your professional information.", "Improve the draft with AI.", "Select a template.", "Download PDF or DOCX."].map((step, index) => (
             <li key={step} className="card p-4">
-              <p className="text-sm text-primary">Step {index + 1}</p>
-              <p className="mt-2 font-medium">{step}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">Step {index + 1}</p>
+              <p className="mt-2 font-medium leading-6">{step}</p>
             </li>
           ))}
         </ol>
+        <div className="card mt-10 flex flex-wrap items-center justify-between gap-4 p-6">
+          <div>
+            <h3 className="font-display text-xl font-semibold">Start with a structured resume, then refine it.</h3>
+            <p className="mt-1 text-sm text-muted">Your account keeps drafts, versions, and exports in one workspace.</p>
+          </div>
+          <Link className="btn-primary" to="/signup">Get started</Link>
+        </div>
       </section>
     </div>
   );

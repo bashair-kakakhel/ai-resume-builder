@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { PageHeader } from "../components/PageHeader";
 import { api } from "../services/api";
 
 export function ResumesPage() {
@@ -37,7 +38,8 @@ export function ResumesPage() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap gap-2">
+      <PageHeader title="My resumes" description="Search, edit, duplicate, and export your drafts." actions={<Link className="btn-primary" to="/app/resumes/new">New resume</Link>} />
+      <div className="card mb-5 flex flex-wrap gap-2 p-3">
         <input className="input max-w-xs" placeholder="Search resumes" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className="input w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
@@ -51,17 +53,24 @@ export function ResumesPage() {
         </select>
       </div>
       {isLoading ? <div className="card h-40 animate-pulse" /> : null}
-      {!isLoading && !items.length ? <div className="card p-8">No matching resumes.</div> : null}
+      {!isLoading && !items.length ? <div className="card p-8 text-muted">No matching resumes.</div> : null}
       <div className="grid gap-4 md:grid-cols-2">
         {items.map((item: any) => (
-          <article key={item.id} className="card p-4">
-            <div className="h-24 rounded-xl bg-slate-100 dark:bg-slate-800" />
-            <h2 className="mt-3 font-medium">{item.title}</h2>
-            <p className="text-sm text-muted">{item.target_role} · {item.template_name}</p>
-            <p className="mt-1 text-sm">Completion {item.completion_percent}% · Score {item.quality_score ?? "—"}</p>
+          <article key={item.id} className="card p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-medium">{item.title}</h2>
+                <p className="mt-1 text-sm text-muted">{item.target_role} · {item.template_name}</p>
+              </div>
+              <span className="badge capitalize">{item.status || "draft"}</span>
+            </div>
+            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div className="h-full rounded-full bg-primary" style={{ width: `${item.completion_percent || 0}%` }} />
+            </div>
+            <p className="mt-2 text-sm">Completion {item.completion_percent}% · Score {item.quality_score ?? "—"}</p>
             <p className="text-xs text-muted">Updated {new Date(item.updated_at).toLocaleString()}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Link className="btn-secondary" to={`/app/resumes/${item.id}`}>Edit</Link>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link className="btn-primary" to={`/app/resumes/${item.id}`}>Edit</Link>
               <button className="btn-secondary" onClick={() => navigate(`/app/resumes/${item.id}?preview=1`)}>Preview</button>
               <button className="btn-secondary" onClick={async () => {
                 const title = prompt("Rename resume", item.title);
@@ -75,7 +84,7 @@ export function ResumesPage() {
                 queryClient.invalidateQueries({ queryKey: ["resumes"] });
               }}>Duplicate</button>
               <button className="btn-secondary" onClick={() => download(item.id, "pdf")}>Download</button>
-              <button className="btn-secondary" onClick={() => {
+              <button className="btn-ghost text-danger" onClick={() => {
                 if (confirm("Delete this resume?")) remove.mutate(item.id);
               }}>Delete</button>
             </div>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { GripVertical } from "lucide-react";
 import { DndContext, closestCenter } from "@dnd-kit/core";
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -9,19 +10,58 @@ import { ResumePreview } from "../templates/ResumePreview";
 import type { Resume, ResumeContent } from "../types/resume";
 import { SECTION_LABELS } from "../types/resume";
 
+const FIELD_LABELS: Record<string, string> = {
+  institution: "Institution",
+  degree: "Degree",
+  fieldOfStudy: "Field of study",
+  startDate: "Start date",
+  endDate: "End date",
+  currentlyStudying: "Currently studying",
+  gpa: "GPA",
+  location: "Location",
+  coursework: "Coursework",
+  description: "Description",
+  name: "Name",
+  role: "Role",
+  technologies: "Technologies",
+  contributions: "Contributions",
+  githubUrl: "GitHub URL",
+  liveUrl: "Live URL",
+  company: "Company",
+  jobTitle: "Job title",
+  employmentType: "Employment type",
+  currentlyWorking: "Currently working",
+  responsibilities: "Responsibilities",
+  achievements: "Achievements",
+  title: "Title",
+  organization: "Organization",
+  duration: "Duration",
+  issuer: "Issuer",
+  issueDate: "Issue date",
+  expiryDate: "Expiry date",
+  credentialId: "Credential ID",
+  credentialUrl: "Credential URL",
+  proficiency: "Proficiency",
+  date: "Date",
+};
+
+function fieldLabel(key: string) {
+  return FIELD_LABELS[key] || key.replace(/([A-Z])/g, " $1").replace(/^./, (value) => value.toUpperCase());
+}
+
 function SortableSection({ id, active, onClick }: { id: string; active: boolean; onClick: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id });
   return (
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex w-full items-center justify-between rounded-xl px-2 py-1 text-sm ${active ? "bg-indigo-50 text-primary" : "hover:bg-slate-50 dark:hover:bg-slate-900"}`}
+      className={`flex w-full items-center justify-between rounded-lg px-2 py-1 text-sm ${active ? "bg-primary/10 font-medium text-primary" : "hover:bg-slate-50 dark:hover:bg-slate-900"}`}
     >
-      <button type="button" className="flex-1 px-1 py-1 text-left" onClick={onClick}>
+      <button type="button" className="flex-1 px-1 py-1.5 text-left" onClick={onClick}>
         {SECTION_LABELS[id] || id}
       </button>
-      <button type="button" className="px-2 text-muted" aria-label={`Reorder ${SECTION_LABELS[id] || id}`} {...attributes} {...listeners}>
-        ::
+      <button type="button" className="px-1 text-muted" aria-label={`Reorder ${SECTION_LABELS[id] || id}`} {...attributes} {...listeners}>
+        <GripVertical size={14} />
       </button>
     </div>
   );
@@ -113,7 +153,7 @@ export function ResumeEditorPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="card flex flex-wrap items-center gap-2 p-3">
         <input className="input max-w-xs" value={resume.title} onChange={(e) => setResume({ ...resume, title: e.target.value })} onBlur={saveNow} />
         <button className="btn-secondary" onClick={() => { const prev = history.at(-1); if (!prev) return; setFuture([content, ...future]); setHistory(history.slice(0, -1)); updateContent(prev, false); }}>Undo</button>
         <button className="btn-secondary" onClick={() => { const next = future[0]; if (!next) return; setHistory([...history, content]); setFuture(future.slice(1)); updateContent(next, false); }}>Redo</button>
@@ -130,11 +170,13 @@ export function ResumeEditorPage() {
           <option value="student">Student</option>
           <option value="creative-professional">Creative Professional</option>
         </select>
-        <button className="btn-secondary" onClick={() => setSection("summary")}>AI Assistant</button>
-        <button className="btn-secondary" onClick={() => setTab("preview")}>Preview</button>
-        <button className="btn-secondary" onClick={() => download("pdf")}>PDF</button>
-        <button className="btn-secondary" onClick={() => download("docx")}>DOCX</button>
-        <button className="btn-secondary" onClick={async () => { await api.post(`/resumes/${resume.id}/versions`, { label: "Manual save" }); toast.success("Version saved"); }}>Save version</button>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <button className="btn-secondary" onClick={() => setSection("summary")}>AI assistant</button>
+          <button className="btn-secondary" onClick={() => setTab("preview")}>Preview</button>
+          <button className="btn-secondary" onClick={() => download("pdf")}>PDF</button>
+          <button className="btn-secondary" onClick={() => download("docx")}>DOCX</button>
+          <button className="btn-secondary" onClick={async () => { await api.post(`/resumes/${resume.id}/versions`, { label: "Manual save" }); toast.success("Version saved"); }}>Save version</button>
+        </div>
       </div>
 
       <div className="flex gap-2 md:hidden">
@@ -212,7 +254,7 @@ export function ResumeEditorPage() {
           ) : null}
 
           {aiPreview ? (
-            <div className="mt-6 rounded-xl border border-indigo-100 bg-indigo-50 p-4 text-sm dark:bg-slate-900">
+            <div className="mt-6 rounded-xl border border-primary/15 bg-primary/5 p-4 text-sm dark:bg-slate-900">
               <p className="font-medium">Suggestion ({aiPreview.source || "local"})</p>
               {aiPreview.text ? <p className="mt-2 whitespace-pre-wrap">{aiPreview.text}</p> : null}
               {aiPreview.suggested ? <p className="mt-2 whitespace-pre-wrap">{aiPreview.suggested}</p> : null}
@@ -277,7 +319,7 @@ function SkillsEditor({ content, resumeId, onChange }: { content: ResumeContent;
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {content.skills.map((skill, index) => (
-          <span key={`${skill.name}-${index}`} className="rounded-full bg-slate-100 px-3 py-1 text-sm dark:bg-slate-800">
+          <span key={`${skill.name}-${index}`} className="rounded-full border border-line bg-slate-50 px-3 py-1 text-sm dark:border-slate-700 dark:bg-slate-800">
             {skill.name}
             <button className="ml-2" onClick={() => onChange({ ...content, skills: content.skills.filter((_, i) => i !== index) })}>×</button>
           </span>
@@ -311,11 +353,11 @@ function RepeatableEditor({ section, content, onChange, resumeId }: { section: s
     <div className="space-y-4">
       <button className="btn-secondary" onClick={() => onChange({ ...content, [section]: [...items, blank] })}>Add</button>
       {items.map((item, index) => (
-        <div key={item.id || index} className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+        <div key={item.id || index} className="rounded-xl border border-line p-4 dark:border-slate-800">
           <div className="grid gap-2 md:grid-cols-2">
             {Object.keys(item).filter((key) => key !== "id").map((key) => (
               <label key={key} className="text-sm">
-                <span className="label">{key}</span>
+                <span className="label">{fieldLabel(key)}</span>
                 {typeof item[key] === "boolean" ? (
                   <input type="checkbox" checked={item[key]} onChange={(e) => {
                     const next = items.slice();

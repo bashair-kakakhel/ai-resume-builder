@@ -74,6 +74,9 @@ def main() -> None:
     (PROCESSED / "cleaned_profiles.json").write_text(json.dumps(records, indent=2), encoding="utf-8")
     cleaned.to_csv(PROCESSED / "cleaned_profiles.csv", index=False)
     (PROCESSED / "dataset_statistics.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    bundled = ROOT / "backend" / "datasets" / "processed"
+    bundled.mkdir(parents=True, exist_ok=True)
+    (bundled / "cleaned_profiles.json").write_text(json.dumps(records, indent=2), encoding="utf-8")
     print(json.dumps({"rows": report["final_rows"], "roles": len(report["role_distribution"])}, indent=2))
 
 

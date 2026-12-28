@@ -58,5 +58,8 @@ Thumbs.db
 # Docker
 .docker/
 
+# Vercel
+.vercel
+
 # Dataset intermediates that may be regenerated
 datasets/processed/*.tmp

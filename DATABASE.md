@@ -1,6 +1,6 @@
 # Database
 
-Local development uses SQLite. Production configuration uses PostgreSQL.
+Local development uses SQLite. Production on Vercel uses Neon Postgres through the pooled `DATABASE_URL`. Alembic uses `DATABASE_URL_UNPOOLED`.
 
 ## Tables
 
@@ -12,7 +12,7 @@ Every resume query is filtered by the authenticated user. Cross-user access retu
 
 ## Migrations
 
-Alembic revision `0001_initial` creates the current schema from SQLAlchemy metadata. Application startup also calls `create_all` for local convenience.
+Alembic revision `0001_initial` creates the current schema from SQLAlchemy metadata. Revision `0002_avatar_data` stores profile images in the database so they survive serverless deploys. Application startup also calls `create_all` and adds `avatar_data` when needed.
 
 ## ERD
 

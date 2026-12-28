@@ -8,7 +8,7 @@ function applyTheme(theme: Theme) {
 }
 
 export const useTheme = create<{ theme: Theme; setTheme: (theme: Theme) => void }>((set) => ({
-  theme: (localStorage.getItem("rf-theme") as Theme) || "system",
+  theme: (localStorage.getItem("rf-theme") as Theme) || "light",
   setTheme: (theme) => {
     localStorage.setItem("rf-theme", theme);
     applyTheme(theme);
@@ -16,4 +16,4 @@ export const useTheme = create<{ theme: Theme; setTheme: (theme: Theme) => void 
   },
 }));
 
-applyTheme((localStorage.getItem("rf-theme") as Theme) || "system");
+applyTheme((localStorage.getItem("rf-theme") as Theme) || "light");
