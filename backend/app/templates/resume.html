@@ -4,67 +4,87 @@
   <meta charset="UTF-8" />
   <title>{{ resume.title }}</title>
   <style>
-    @page { size: {{ page_size }}; margin: {{ margin }}mm; }
+    @page { size: {{ page_size }}; margin: 0; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       color: #111827;
-      font-family: {{ font_family }}, "Segoe UI", Arial, sans-serif;
+      font-family: {% if theme.serif and font_family == "Inter" %}Georgia, "Times New Roman", serif{% else %}{{ font_family }}, "Segoe UI", Arial, sans-serif{% endif %};
       font-size: {{ font_size }}pt;
       line-height: {{ line_spacing }};
       background: #fff;
+      {% if theme.header != "banner" and theme.layout != "two-column" %}padding: {{ margin }}mm;{% endif %}
     }
-    a { color: inherit; }
+    a { color: inherit; text-decoration: none; }
     h1 { margin: 0 0 4px; font-size: {{ heading_size + 8 }}pt; }
     h2 {
-      margin: 14px 0 6px;
-      font-size: {{ heading_size }}pt;
-      border-bottom: 1px solid {{ accent }};
-      color: {{ accent }};
+      margin: {{ 8 if theme.compact else 14 }}px 0 6px;
+      font-size: {{ (heading_size - 1) if theme.compact else heading_size }}pt;
+      font-weight: 650;
       page-break-after: avoid;
+      color: {{ "#111827" if theme.heading == "plain" else accent }};
+      {% if theme.heading not in ["plain", "compact"] %}border-bottom: 1px solid {{ "#e5e7eb" if theme.heading == "plain" else accent }}; padding-bottom: 3px;{% endif %}
+      {% if theme.heading == "uppercase" %}letter-spacing: 0.08em; text-transform: uppercase; font-size: {{ heading_size - 1 }}pt;{% endif %}
     }
     .muted { color: #4b5563; }
     .row { display: flex; justify-content: space-between; gap: 12px; }
-    .item { margin-bottom: 8px; page-break-inside: avoid; }
-    ul { margin: 4px 0 0 18px; padding: 0; }
+    .item { margin-bottom: {{ 5 if theme.compact else 8 }}px; page-break-inside: avoid; }
     .skills span {
       display: inline-block;
       margin: 0 6px 6px 0;
       padding: 2px 8px;
-      border: 1px solid #d1d5db;
+      border: 1px solid {{ accent }}55;
       border-radius: 999px;
       font-size: 0.92em;
     }
-    .layout-two { display: grid; grid-template-columns: 32% 1fr; gap: 18px; }
-    .sidebar { background: {{ accent }}12; padding: 14px; }
+    .layout-two { display: grid; grid-template-columns: 32% 1fr; gap: 18px; padding: {{ margin }}mm; }
+    .sidebar { padding: 14px; border-radius: 8px; }
+    .sidebar-tint { background: {{ accent }}14; }
+    .sidebar-dark { background: {{ accent }}; color: #fff; }
+    .sidebar-dark .muted, .sidebar-dark .contact { color: #f8fafc; }
+    .sidebar-dark h1, .sidebar-dark h2 { color: #fff; border-color: #ffffff55; }
     .photo { width: 92px; height: 92px; object-fit: cover; border-radius: 8px; }
-    .minimal h2 { border-bottom: 1px solid #e5e7eb; color: #111827; }
-    .tech h2 { letter-spacing: 0.04em; text-transform: uppercase; font-size: {{ heading_size - 1 }}pt; }
-    .creative h1 { color: {{ accent }}; }
-    .student h2 { color: #0f172a; border-color: #94a3b8; }
     .contact { font-size: 0.92em; }
+    .creative-bar { height: 8px; background: {{ accent }}; margin: -{{ margin }}mm -{{ margin }}mm 16px; }
+    .tech-header { border-left: 4px solid {{ accent }}; padding-left: 12px; }
+    .kicker { margin: 0 0 8px; font-size: 9pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: {{ accent }}; }
+    .banner {
+      background: {{ accent }};
+      color: #fff;
+      padding: {{ margin }}mm;
+      margin-bottom: 16px;
+    }
+    .banner .muted, .banner .contact { color: #f8fafc; }
+    .banner h1 { color: #fff; }
+    .sheet { {% if theme.header == "banner" %}padding: 0 {{ margin }}mm {{ margin }}mm;{% endif %} }
+    .centered { text-align: center; }
+    .centered h1 { color: {{ accent }}; }
+    .rule { width: 96px; height: 1px; background: {{ accent }}; margin: 8px auto; }
+    .creative h1, .elegant h1 { color: {{ accent }}; }
+    .timeline section { border-left: 2px solid {{ accent }}; padding-left: 12px; }
+    section { margin-bottom: {{ 8 if theme.compact else 12 }}px; }
   </style>
 </head>
 <body class="{{ template_class }}">
-  {% set c = content %}
-  {% set p = c.personal %}
-  {% if template_id == "modern-executive" %}
+  {% set p = content.personal %}
+  {% if theme.layout == "two-column" %}
   <div class="layout-two">
-    <aside class="sidebar">
+    <aside class="sidebar {{ 'sidebar-dark' if theme.sidebar == 'dark' else 'sidebar-tint' }}">
       {% if settings.show_photo and p.photoUrl %}<img class="photo" src="{{ p.photoUrl }}" alt="" />{% endif %}
       <h1>{{ p.fullName or resume.title }}</h1>
       <div class="muted">{{ p.jobTitle or resume.target_role }}</div>
-      <h2>Contact</h2>
-      <div class="contact">
+      <div class="contact" style="margin-top: 12px;">
         {% if p.email %}<div>{{ p.email }}</div>{% endif %}
         {% if p.phone %}<div>{{ p.phone }}</div>{% endif %}
         {% if p.city or p.country %}<div>{{ p.city }} {{ p.country }}</div>{% endif %}
-        {% if p.linkedin %}<div><a href="{{ p.linkedin }}">{{ p.linkedin }}</a></div>{% endif %}
-        {% if p.github %}<div><a href="{{ p.github }}">{{ p.github }}</a></div>{% endif %}
+        {% if p.linkedin %}<div>{{ p.linkedin }}</div>{% endif %}
+        {% if p.github %}<div>{{ p.github }}</div>{% endif %}
+        {% if p.portfolio %}<div>{{ p.portfolio }}</div>{% endif %}
+        {% if p.website %}<div>{{ p.website }}</div>{% endif %}
       </div>
-      {% if c.skills %}
+      {% if "skills" not in hidden and content.skills %}
       <h2>Skills</h2>
-      <div class="skills">{% for skill in c.skills %}<span>{{ skill.name }}</span>{% endfor %}</div>
+      <div>{% for skill in content.skills %}<div>{{ skill.name }}</div>{% endfor %}</div>
       {% endif %}
     </aside>
     <main>
@@ -72,22 +92,38 @@
     </main>
   </div>
   {% else %}
-  <header>
+  {% if theme.header == "creative" %}<div class="creative-bar"></div>{% endif %}
+  {% if theme.header == "banner" %}
+  <header class="banner">
     {% if settings.show_photo and p.photoUrl %}<img class="photo" src="{{ p.photoUrl }}" alt="" />{% endif %}
     <h1>{{ p.fullName or resume.title }}</h1>
     <div class="muted">{{ p.jobTitle or resume.target_role }}</div>
-    <div class="contact muted">
-      {{ p.email }} {% if p.phone %} · {{ p.phone }}{% endif %}
-      {% if p.city or p.country %} · {{ p.city }} {{ p.country }}{% endif %}
+    <div class="contact">
+      {{ p.email }}{% if p.phone %} · {{ p.phone }}{% endif %}{% if p.city or p.country %} · {{ p.city }} {{ p.country }}{% endif %}
     </div>
     <div class="contact">
-      {% if p.linkedin %}<a href="{{ p.linkedin }}">LinkedIn</a>{% endif %}
-      {% if p.github %} · <a href="{{ p.github }}">GitHub</a>{% endif %}
-      {% if p.portfolio %} · <a href="{{ p.portfolio }}">Portfolio</a>{% endif %}
-      {% if p.website %} · <a href="{{ p.website }}">Website</a>{% endif %}
+      {% if p.linkedin %}{{ p.linkedin }}{% endif %}{% if p.github %} · {{ p.github }}{% endif %}{% if p.portfolio %} · {{ p.portfolio }}{% endif %}{% if p.website %} · {{ p.website }}{% endif %}
+    </div>
+  </header>
+  <div class="sheet">
+    {% include "resume_sections.html" %}
+  </div>
+  {% else %}
+  <header class="{% if theme.header == 'tech' %}tech-header{% endif %} {% if theme.header in ['centered', 'academic'] %}centered{% endif %}">
+    {% if theme.header == "student" %}<p class="kicker">Student resume</p>{% endif %}
+    {% if settings.show_photo and p.photoUrl %}<img class="photo" src="{{ p.photoUrl }}" alt="" />{% endif %}
+    <h1>{{ p.fullName or resume.title }}</h1>
+    <div class="muted">{{ p.jobTitle or resume.target_role }}</div>
+    {% if theme.header in ["centered", "academic"] %}<div class="rule"></div>{% endif %}
+    <div class="contact muted">
+      {{ p.email }}{% if p.phone %} · {{ p.phone }}{% endif %}{% if p.city or p.country %} · {{ p.city }} {{ p.country }}{% endif %}
+    </div>
+    <div class="contact">
+      {% if p.linkedin %}{{ p.linkedin }}{% endif %}{% if p.github %} · {{ p.github }}{% endif %}{% if p.portfolio %} · {{ p.portfolio }}{% endif %}{% if p.website %} · {{ p.website }}{% endif %}
     </div>
   </header>
   {% include "resume_sections.html" %}
+  {% endif %}
   {% endif %}
 </body>
 </html>

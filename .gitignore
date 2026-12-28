@@ -63,3 +63,4 @@ Thumbs.db
 
 # Dataset intermediates that may be regenerated
 datasets/processed/*.tmp
+.neon

@@ -39,7 +39,7 @@ def profile_payload(user: User) -> ProfilePublic:
         default_template_id=profile.default_template_id if profile else "professional-classic",
         default_font=profile.default_font if profile else "Inter",
         default_page_size=profile.default_page_size if profile else "A4",
-        default_accent_color=profile.default_accent_color if profile else "#4F46E5",
+        default_accent_color=profile.default_accent_color if profile else "#1D4E89",
         external_ai_consent=bool(profile.external_ai_consent) if profile else False,
     )
 

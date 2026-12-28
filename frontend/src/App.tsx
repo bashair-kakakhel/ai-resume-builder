@@ -9,13 +9,18 @@ import { ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from "./
 import { CreateResumePage } from "./pages/CreateResumePage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LandingPage } from "./pages/LandingPage";
-import { AboutPage, PrivacyPage, TemplatesGalleryPage } from "./pages/PublicPages";
+import { NotFoundPage } from "./pages/NotFoundPage";
+import { AboutPage, PrivacyPage, TemplatesGalleryPage, TermsPage } from "./pages/PublicPages";
 import { ResumeEditorPage } from "./pages/ResumeEditorPage";
 import { ResumesPage } from "./pages/ResumesPage";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 import { useAuth } from "./store/auth";
 
-const client = new QueryClient();
+const client = new QueryClient({
+  defaultOptions: {
+    queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 15_000 },
+  },
+});
 
 function Boot() {
   const hydrate = useAuth((state) => state.hydrate);
@@ -31,6 +36,8 @@ function Boot() {
         <Route path="/templates" element={<TemplatesGalleryPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route path="/app" element={<AppLayout />}>
@@ -45,6 +52,7 @@ function Boot() {
           <Route path="profile" element={<ProfilePage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="help" element={<HelpPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
     </Routes>
@@ -56,7 +64,7 @@ export default function App() {
     <QueryClientProvider client={client}>
       <BrowserRouter>
         <Boot />
-        <Toaster richColors position="top-right" />
+        <Toaster richColors position="top-right" closeButton />
       </BrowserRouter>
     </QueryClientProvider>
   );

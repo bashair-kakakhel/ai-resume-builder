@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Cookie, Depends, Header, Request, Response
 from sqlalchemy.orm import Session as DbSession
 
+from app.core.config import settings
 from app.core.cookies import clear_session_cookies, set_csrf_cookie, set_session_cookies
-from app.core.deps import get_current_session, get_current_user
+from app.core.deps import _as_aware, get_current_session, get_current_user
 from app.core.exceptions import ForbiddenError
 from app.core.rate_limit import enforce_rate_limit
-from app.core.security import generate_token
+from app.core.security import generate_token, hash_token, utcnow
 from app.database.session import get_db
 from app.models.entities import Session, User
 from app.schemas.auth import ForgotPasswordRequest, LoginRequest, ResetPasswordRequest, SignupRequest
@@ -20,8 +21,17 @@ def require_csrf(csrf_cookie: str | None, csrf_header: str | None) -> None:
 
 
 @router.get("/csrf")
-def issue_csrf(response: Response, csrf_cookie: str | None = Cookie(default=None, alias="rf_csrf")):
+def issue_csrf(
+    response: Response,
+    db: DbSession = Depends(get_db),
+    csrf_cookie: str | None = Cookie(default=None, alias="rf_csrf"),
+    session_cookie: str | None = Cookie(default=None, alias=settings.session_cookie_name),
+):
     token = csrf_cookie or generate_token(24)
+    if session_cookie:
+        session = db.query(Session).filter(Session.token_hash == hash_token(session_cookie)).first()
+        if session and _as_aware(session.expires_at) >= utcnow():
+            token = session.csrf_token
     set_csrf_cookie(response, token)
     return {"csrf_token": token}
 

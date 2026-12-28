@@ -5,21 +5,30 @@ from app.ai.role_catalog import ROLE_SKILL_SEEDS, TARGET_ROLES
 from app.core.config import settings
 from app.core.security import hash_password
 from app.models.entities import DatasetProfile, RoleSkill, Skill, TargetRole, Template, User, UserProfile
-
-TEMPLATES = [
-    ("professional-classic", "Professional Classic", "Single-column, text-first professional layout.", "single", True, "#111827"),
-    ("modern-executive", "Modern Executive", "Two-column layout with a professional sidebar.", "two-column", False, "#4F46E5"),
-    ("minimal", "Minimal", "Clean typography, thin dividers, and balanced whitespace.", "single", True, "#0F172A"),
-    ("tech-developer", "Tech Developer", "Project and skills focused layout for technical roles.", "single", True, "#4F46E5"),
-    ("student", "Student", "Education-first layout for academic and internship applications.", "single", True, "#0F172A"),
-    ("creative-professional", "Creative Professional", "Controlled color accents with optional photo and portfolio emphasis.", "single", False, "#7C3AED"),
-]
+from app.templates.catalog import TEMPLATES
 
 
 def seed_templates(db: DbSession) -> None:
     for item in TEMPLATES:
-        if not db.get(Template, item[0]):
-            db.add(Template(id=item[0], name=item[1], slug=item[0], description=item[2], layout=item[3], is_ats_friendly=item[4], preview_accent=item[5]))
+        row = db.get(Template, item["id"])
+        if not row:
+            db.add(
+                Template(
+                    id=item["id"],
+                    name=item["name"],
+                    slug=item["id"],
+                    description=item["description"],
+                    layout=item["layout"],
+                    is_ats_friendly=item["is_ats_friendly"],
+                    preview_accent=item["preview_accent"],
+                )
+            )
+            continue
+        row.name = item["name"]
+        row.description = item["description"]
+        row.layout = item["layout"]
+        row.is_ats_friendly = item["is_ats_friendly"]
+        row.preview_accent = item["preview_accent"]
     db.commit()
 
 

@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { GripVertical } from "lucide-react";
 import { DndContext, closestCenter } from "@dnd-kit/core";
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { api } from "../services/api";
+import { api, apiError } from "../services/api";
+import { useAuth } from "../store/auth";
 import { ResumePreview } from "../templates/ResumePreview";
-import type { Resume, ResumeContent } from "../types/resume";
-import { SECTION_LABELS } from "../types/resume";
+import { TEMPLATE_OPTIONS } from "../templates/catalog";
+import type { Resume, ResumeContent, ResumeSettings } from "../types/resume";
+import { SECTION_LABELS, TARGET_ROLES } from "../types/resume";
+
+const FONT_OPTIONS = ["Inter", "Georgia", "Garamond", "Calibri", "Times New Roman"];
 
 const FIELD_LABELS: Record<string, string> = {
   institution: "Institution",
@@ -73,6 +77,7 @@ function uid() {
 
 export function ResumeEditorPage() {
   const { id } = useParams();
+  const user = useAuth((state) => state.user);
   const [params] = useSearchParams();
   const [resume, setResume] = useState<Resume | null>(null);
   const [section, setSection] = useState(params.get("section") || "personal");
@@ -82,11 +87,19 @@ export function ResumeEditorPage() {
   const [history, setHistory] = useState<ResumeContent[]>([]);
   const [future, setFuture] = useState<ResumeContent[]>([]);
   const [aiPreview, setAiPreview] = useState<any>(null);
+  const [loadError, setLoadError] = useState("");
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
-    api.get(`/resumes/${id}`).then(({ data }) => setResume(data));
+    setLoadError("");
+    api.get(`/resumes/${id}`).then(({ data }) => setResume(data)).catch((err) => setLoadError(apiError(err, "Unable to open this resume.")));
   }, [id]);
+
+  useEffect(() => {
+    const nextSection = params.get("section");
+    if (nextSection) setSection(nextSection);
+    if (params.get("preview")) setTab("preview");
+  }, [params]);
 
   const content = resume?.content;
 
@@ -121,16 +134,37 @@ export function ResumeEditorPage() {
 
   async function saveNow() {
     if (!resume) return;
-    const { data } = await api.patch(`/resumes/${resume.id}`, { content: resume.content, title: resume.title });
-    setResume(data);
-    setSaveState("Saved");
-    toast.success("Resume saved");
+    try {
+      const { data } = await api.patch(`/resumes/${resume.id}`, { content: resume.content, title: resume.title });
+      setResume(data);
+      setSaveState("Saved");
+      toast.success("Resume saved");
+    } catch (err: any) {
+      setSaveState("Save failed");
+      toast.error(apiError(err, "Unable to save this resume."));
+    }
   }
 
   async function runAI(path: string, payload: object) {
-    const { data } = await api.post(path, payload);
-    setAiPreview(data);
-    return data;
+    try {
+      const { data } = await api.post(path, payload);
+      setAiPreview(data);
+      return data;
+    } catch (err: any) {
+      toast.error(apiError(err, "The assistant could not complete that action."));
+      return null;
+    }
+  }
+
+  async function saveSettings(patch: Partial<ResumeSettings>) {
+    if (!resume) return;
+    try {
+      const { data } = await api.patch(`/resumes/${resume.id}/settings`, patch);
+      setResume(data);
+      toast.success("Design updated");
+    } catch (err: any) {
+      toast.error(apiError(err, "Unable to update resume design."));
+    }
   }
 
   async function download(format: "pdf" | "docx") {
@@ -142,40 +176,59 @@ export function ResumeEditorPage() {
       link.href = url;
       link.download = `${resume.title}.${format}`;
       link.click();
+      URL.revokeObjectURL(url);
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Export failed");
+      toast.error(apiError(err, "Add your full name, email, and target role before exporting."));
     }
   }
 
   const order = content?.sectionOrder?.length ? content.sectionOrder : Object.keys(SECTION_LABELS);
 
+  if (loadError) return <div className="card p-6 text-sm text-danger">{loadError} <Link className="text-primary" to="/app/resumes">Back to resumes</Link></div>;
   if (!resume || !content) return <div className="card h-64 animate-pulse" />;
 
   return (
     <div className="space-y-4">
-      <div className="card flex flex-wrap items-center gap-2 p-3">
-        <input className="input max-w-xs" value={resume.title} onChange={(e) => setResume({ ...resume, title: e.target.value })} onBlur={saveNow} />
+      <div className="card sticky top-[4.5rem] z-[9] flex flex-wrap items-center gap-2 p-3">
+        <input className="input max-w-xs" aria-label="Resume title" value={resume.title} onChange={(e) => setResume({ ...resume, title: e.target.value })} onBlur={saveNow} />
         <button className="btn-secondary" onClick={() => { const prev = history.at(-1); if (!prev) return; setFuture([content, ...future]); setHistory(history.slice(0, -1)); updateContent(prev, false); }}>Undo</button>
         <button className="btn-secondary" onClick={() => { const next = future[0]; if (!next) return; setHistory([...history, content]); setFuture(future.slice(1)); updateContent(next, false); }}>Redo</button>
         <button className="btn-primary" onClick={saveNow}>Save</button>
         <span className="text-sm text-muted">{saveState}</span>
-        <select className="input w-auto" value={resume.template_id} onChange={async (e) => {
-          const { data } = await api.patch(`/resumes/${resume.id}/template`, { template_id: e.target.value });
-          setResume(data);
+        <select className="input w-auto" aria-label="Target role" value={resume.target_role} onChange={async (e) => {
+          try {
+            const { data } = await api.patch(`/resumes/${resume.id}`, { target_role: e.target.value });
+            setResume(data);
+          } catch (err: any) {
+            toast.error(apiError(err, "Unable to update the target role."));
+          }
         }}>
-          <option value="professional-classic">Professional Classic</option>
-          <option value="modern-executive">Modern Executive</option>
-          <option value="minimal">Minimal</option>
-          <option value="tech-developer">Tech Developer</option>
-          <option value="student">Student</option>
-          <option value="creative-professional">Creative Professional</option>
+          {TARGET_ROLES.map((role) => <option key={role}>{role}</option>)}
+        </select>
+        <select className="input w-auto" aria-label="Resume template" value={resume.template_id} onChange={async (e) => {
+          try {
+            const { data } = await api.patch(`/resumes/${resume.id}/template`, { template_id: e.target.value });
+            setResume(data);
+            toast.success("Template updated");
+          } catch (err: any) {
+            toast.error(apiError(err, "Unable to change this template."));
+          }
+        }}>
+          {TEMPLATE_OPTIONS.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}
         </select>
         <div className="ml-auto flex flex-wrap gap-2">
-          <button className="btn-secondary" onClick={() => setSection("summary")}>AI assistant</button>
+          <Link className="btn-secondary" to="/app/assistant">AI assistant</Link>
           <button className="btn-secondary" onClick={() => setTab("preview")}>Preview</button>
           <button className="btn-secondary" onClick={() => download("pdf")}>PDF</button>
           <button className="btn-secondary" onClick={() => download("docx")}>DOCX</button>
-          <button className="btn-secondary" onClick={async () => { await api.post(`/resumes/${resume.id}/versions`, { label: "Manual save" }); toast.success("Version saved"); }}>Save version</button>
+          <button className="btn-secondary" onClick={async () => {
+            try {
+              await api.post(`/resumes/${resume.id}/versions`, { label: "Manual save" });
+              toast.success("Version saved");
+            } catch (err: any) {
+              toast.error(apiError(err, "Unable to save this version."));
+            }
+          }}>Save version</button>
         </div>
       </div>
 
@@ -184,8 +237,21 @@ export function ResumeEditorPage() {
         <button className={tab === "preview" ? "btn-primary" : "btn-secondary"} onClick={() => setTab("preview")}>Preview</button>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[220px_1fr_420px]">
-        <aside className={`card p-3 ${tab === "preview" ? "hidden xl:block" : ""}`}>
+      <div className="grid gap-3 md:grid-cols-3">
+        {[
+          ["Contact details", Boolean(content.personal.fullName && content.personal.email), "personal"],
+          ["Summary", Boolean(content.summary.trim()), "summary"],
+          ["Education or experience", Boolean(content.education.length || content.projects.length || content.experience.length), content.education.length ? "education" : "projects"],
+        ].map(([label, done, target]) => (
+          <button key={String(label)} className="card p-3 text-left" onClick={() => setSection(String(target))}>
+            <p className="text-xs uppercase tracking-wide text-muted">{done ? "Complete" : "Needs attention"}</p>
+            <p className="mt-1 text-sm font-medium">{label}</p>
+          </button>
+        ))}
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[240px_1fr_420px]">
+        <aside className={`card space-y-4 p-3 ${tab === "preview" ? "hidden xl:block" : ""}`}>
           <DndContext collisionDetection={closestCenter} onDragEnd={(event) => {
             const { active, over } = event;
             if (!over || active.id === over.id) return;
@@ -197,24 +263,73 @@ export function ResumeEditorPage() {
               {order.map((key) => <SortableSection key={key} id={key} active={section === key} onClick={() => setSection(key)} />)}
             </SortableContext>
           </DndContext>
+          <div className="border-t border-line pt-3 dark:border-slate-800">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Design</p>
+            <label className="label" htmlFor="resume-font">Font</label>
+            <select id="resume-font" className="input mb-2" value={resume.settings.font_family} onChange={(e) => saveSettings({ font_family: e.target.value })}>
+              {FONT_OPTIONS.map((font) => <option key={font}>{font}</option>)}
+            </select>
+            <label className="label" htmlFor="resume-page-size">Page size</label>
+            <select id="resume-page-size" className="input mb-2" value={resume.settings.page_size} onChange={(e) => saveSettings({ page_size: e.target.value })}>
+              <option>A4</option>
+              <option>Letter</option>
+            </select>
+            <label className="label" htmlFor="resume-font-size">Font size (pt)</label>
+            <input id="resume-font-size" className="input mb-2" type="number" min={9} max={14} value={resume.settings.font_size} onChange={(e) => saveSettings({ font_size: Number(e.target.value) })} />
+            <label className="label" htmlFor="resume-heading-size">Heading size (pt)</label>
+            <input id="resume-heading-size" className="input mb-2" type="number" min={11} max={18} value={resume.settings.heading_size} onChange={(e) => saveSettings({ heading_size: Number(e.target.value) })} />
+            <label className="label" htmlFor="resume-line-spacing">Line spacing</label>
+            <input id="resume-line-spacing" className="input mb-2" type="number" min={1} max={2} step={0.05} value={resume.settings.line_spacing} onChange={(e) => saveSettings({ line_spacing: Number(e.target.value) })} />
+            <label className="label" htmlFor="resume-accent">Accent color</label>
+            <input id="resume-accent" className="input mb-2 h-10" type="color" value={resume.settings.accent_color || "#1D4E89"} onChange={(e) => saveSettings({ accent_color: e.target.value })} />
+            <label className="label" htmlFor="resume-margin">Margin (mm)</label>
+            <input id="resume-margin" className="input" type="number" min={8} max={30} value={resume.settings.page_margin} onChange={(e) => saveSettings({ page_margin: Number(e.target.value) })} />
+            <label className="mt-2 flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={resume.settings.show_photo} onChange={(e) => saveSettings({ show_photo: e.target.checked })} />
+              Show photo on resume
+            </label>
+            <label className="mt-2 flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={content.hiddenSections?.includes(section) || false} onChange={(e) => {
+                const hiddenSections = e.target.checked
+                  ? [...(content.hiddenSections || []), section]
+                  : (content.hiddenSections || []).filter((item) => item !== section);
+                updateContent({ ...content, hiddenSections });
+              }} />
+              Hide current section in preview
+            </label>
+          </div>
         </aside>
 
         <section className={`card p-4 ${tab === "preview" ? "hidden xl:block" : ""}`}>
           {section === "personal" ? (
             <div className="grid gap-3 md:grid-cols-2">
-              {Object.entries({ fullName: "Full Name", jobTitle: "Professional Job Title", email: "Email Address", phone: "Phone Number", city: "City", country: "Country", linkedin: "LinkedIn URL", github: "GitHub URL", portfolio: "Portfolio URL", website: "Personal Website" }).map(([key, label]) => (
+              {Object.entries({ fullName: "Full Name", jobTitle: "Professional Job Title", email: "Email Address", phone: "Phone Number", city: "City", country: "Country", linkedin: "LinkedIn URL", github: "GitHub URL", portfolio: "Portfolio URL", website: "Personal Website", photoUrl: "Photo URL" }).map(([key, label]) => (
                 <div key={key}>
-                  <label className="label">{label}</label>
-                  <input className="input" value={(content.personal as any)[key] || ""} onChange={(e) => updateContent({ ...content, personal: { ...content.personal, [key]: e.target.value } })} />
+                  <label className="label" htmlFor={`personal-${key}`}>{label}</label>
+                  <input id={`personal-${key}`} className="input" value={(content.personal as any)[key] || ""} onChange={(e) => updateContent({ ...content, personal: { ...content.personal, [key]: e.target.value } })} />
                 </div>
               ))}
+              {user?.avatar_url ? (
+                <div className="md:col-span-2">
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => {
+                      updateContent({ ...content, personal: { ...content.personal, photoUrl: user.avatar_url } });
+                      saveSettings({ show_photo: true });
+                    }}
+                  >
+                    Use profile photo
+                  </button>
+                </div>
+              ) : null}
             </div>
           ) : null}
 
           {section === "summary" ? (
             <div>
-              <label className="label">Professional Summary</label>
-              <textarea className="input min-h-40" value={content.summary} onChange={(e) => updateContent({ ...content, summary: e.target.value })} />
+              <label className="label" htmlFor="resume-summary">Professional Summary</label>
+              <textarea id="resume-summary" className="input min-h-40" value={content.summary} onChange={(e) => updateContent({ ...content, summary: e.target.value })} />
               <p className="mt-1 text-xs text-muted">{content.summary.length} characters · {content.summary.trim() ? content.summary.trim().split(/\s+/).length : 0} words</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button className="btn-secondary" onClick={() => runAI("/ai/generate-summary", { resume_id: resume.id, style: "professional" })}>Generate with AI</button>
@@ -237,17 +352,20 @@ export function ResumeEditorPage() {
             <div className="space-y-3">
               <button className="btn-secondary" onClick={() => updateContent({ ...content, customSections: [...content.customSections, { title: "Custom Section", content: "" }] })}>Add custom section</button>
               {content.customSections.map((item, index) => (
-                <div key={index} className="space-y-2">
-                  <input className="input" value={item.title} onChange={(e) => {
+                <div key={index} className="space-y-2 rounded-xl border border-line p-3 dark:border-slate-800">
+                  <label className="label" htmlFor={`custom-title-${index}`}>Section title</label>
+                  <input id={`custom-title-${index}`} className="input" value={item.title} onChange={(e) => {
                     const customSections = content.customSections.slice();
                     customSections[index] = { ...item, title: e.target.value };
                     updateContent({ ...content, customSections });
                   }} />
-                  <textarea className="input min-h-24" value={item.content} onChange={(e) => {
+                  <label className="label" htmlFor={`custom-content-${index}`}>Section content</label>
+                  <textarea id={`custom-content-${index}`} className="input min-h-24" value={item.content} onChange={(e) => {
                     const customSections = content.customSections.slice();
                     customSections[index] = { ...item, content: e.target.value };
                     updateContent({ ...content, customSections });
                   }} />
+                  <button type="button" className="btn-secondary" onClick={() => updateContent({ ...content, customSections: content.customSections.filter((_, i) => i !== index) })}>Delete section</button>
                 </div>
               ))}
             </div>
@@ -273,9 +391,11 @@ export function ResumeEditorPage() {
                     <div key={item.skill} className="flex items-start justify-between gap-2">
                       <p>{item.skill}: {item.reason}</p>
                       <button className="btn-secondary" onClick={() => {
-                        if (confirm(`Add ${item.skill} to this resume?`)) {
-                          updateContent({ ...content, skills: [...content.skills, { name: item.skill, category: "technical" }] });
+                        if (content.skills.some((skill) => skill.name.toLowerCase() === item.skill.toLowerCase())) {
+                          toast.success(`${item.skill} is already on this resume`);
+                          return;
                         }
+                        updateContent({ ...content, skills: [...content.skills, { name: item.skill, category: "technical" }] });
                       }}>Confirm add</button>
                     </div>
                   ))}
@@ -309,19 +429,25 @@ function SkillsEditor({ content, resumeId, onChange }: { content: ResumeContent;
   return (
     <div>
       <div className="flex gap-2">
-        <input className="input" placeholder="Add a skill" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className="input" aria-label="Add a skill" placeholder="Add a skill" value={name} onChange={(e) => setName(e.target.value)} />
         <button className="btn-primary" onClick={() => {
           if (!name.trim()) return;
           onChange({ ...content, skills: [...content.skills, { name: name.trim(), category: "technical" }] });
           setName("");
         }}>Add</button>
-        <button className="btn-secondary" onClick={async () => setRecs((await api.post("/ai/recommend-skills", { resume_id: resumeId })).data)}>Recommend skills</button>
+        <button className="btn-secondary" onClick={async () => {
+          try {
+            setRecs((await api.post("/ai/recommend-skills", { resume_id: resumeId })).data);
+          } catch (err: any) {
+            toast.error(apiError(err, "Unable to recommend skills."));
+          }
+        }}>Recommend skills</button>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {content.skills.map((skill, index) => (
           <span key={`${skill.name}-${index}`} className="rounded-full border border-line bg-slate-50 px-3 py-1 text-sm dark:border-slate-700 dark:bg-slate-800">
             {skill.name}
-            <button className="ml-2" onClick={() => onChange({ ...content, skills: content.skills.filter((_, i) => i !== index) })}>×</button>
+            <button className="ml-2" aria-label={`Remove ${skill.name}`} onClick={() => onChange({ ...content, skills: content.skills.filter((_, i) => i !== index) })}>×</button>
           </span>
         ))}
       </div>
@@ -331,7 +457,13 @@ function SkillsEditor({ content, resumeId, onChange }: { content: ResumeContent;
           {recs.recommended.map((item: any) => (
             <div key={item.skill} className="flex justify-between gap-2">
               <span>{item.skill}: {item.reason}</span>
-              <button className="btn-secondary" onClick={() => { if (confirm(`Add ${item.skill}?`)) onChange({ ...content, skills: [...content.skills, { name: item.skill, category: "technical" }] }); }}>Confirm</button>
+              <button className="btn-secondary" onClick={() => {
+                if (content.skills.some((skill) => skill.name.toLowerCase() === item.skill.toLowerCase())) {
+                  toast.success(`${item.skill} is already on this resume`);
+                  return;
+                }
+                onChange({ ...content, skills: [...content.skills, { name: item.skill, category: "technical" }] });
+              }}>Confirm</button>
             </div>
           ))}
         </div>
@@ -340,14 +472,26 @@ function SkillsEditor({ content, resumeId, onChange }: { content: ResumeContent;
   );
 }
 
+const SECTION_BLANKS: Record<string, Record<string, string | boolean>> = {
+  education: { institution: "", degree: "", fieldOfStudy: "", startDate: "", endDate: "", currentlyStudying: false, gpa: "", location: "", coursework: "", description: "" },
+  projects: { name: "", role: "", startDate: "", endDate: "", technologies: "", description: "", contributions: "", githubUrl: "", liveUrl: "" },
+  experience: { company: "", jobTitle: "", employmentType: "", location: "", startDate: "", endDate: "", currentlyWorking: false, responsibilities: "", achievements: "" },
+  internships: { title: "", organization: "", duration: "", technologies: "", responsibilities: "" },
+  certifications: { name: "", issuer: "", issueDate: "", expiryDate: "", credentialId: "", credentialUrl: "" },
+  achievements: { title: "", organization: "", date: "", description: "" },
+  languages: { name: "", proficiency: "" },
+  volunteer: { organization: "", role: "", startDate: "", endDate: "", description: "" },
+  leadership: { title: "", organization: "", startDate: "", endDate: "", description: "" },
+  publications: { title: "", publisher: "", date: "", url: "", description: "" },
+  workshops: { title: "", organization: "", date: "", description: "" },
+  conferences: { title: "", organization: "", date: "", description: "" },
+  references: { name: "", title: "", organization: "", email: "", phone: "" },
+  interests: { name: "" },
+};
+
 function RepeatableEditor({ section, content, onChange, resumeId }: { section: string; content: ResumeContent; onChange: (content: ResumeContent) => void; resumeId: string }) {
   const items = ((content as any)[section] || []) as Record<string, any>[];
-  const blank = useMemo(() => {
-    if (section === "education") return { id: uid(), institution: "", degree: "", fieldOfStudy: "", startDate: "", endDate: "", currentlyStudying: false, gpa: "", location: "", coursework: "", description: "" };
-    if (section === "projects") return { id: uid(), name: "", role: "", startDate: "", endDate: "", technologies: "", description: "", contributions: "", githubUrl: "", liveUrl: "" };
-    if (section === "experience") return { id: uid(), company: "", jobTitle: "", employmentType: "", location: "", startDate: "", endDate: "", currentlyWorking: false, responsibilities: "", achievements: "" };
-    return { id: uid(), title: "", name: "", organization: "", description: "", responsibilities: "" };
-  }, [section]);
+  const blank = useMemo(() => ({ id: uid(), ...(SECTION_BLANKS[section] || { title: "", description: "" }) }), [section]);
 
   return (
     <div className="space-y-4">
@@ -362,6 +506,12 @@ function RepeatableEditor({ section, content, onChange, resumeId }: { section: s
                   <input type="checkbox" checked={item[key]} onChange={(e) => {
                     const next = items.slice();
                     next[index] = { ...item, [key]: e.target.checked };
+                    onChange({ ...content, [section]: next });
+                  }} />
+                ) : ["description", "responsibilities", "achievements", "contributions", "coursework"].includes(key) ? (
+                  <textarea className="input min-h-24" value={item[key] || ""} onChange={(e) => {
+                    const next = items.slice();
+                    next[index] = { ...item, [key]: e.target.value };
                     onChange({ ...content, [section]: next });
                   }} />
                 ) : (
@@ -380,11 +530,19 @@ function RepeatableEditor({ section, content, onChange, resumeId }: { section: s
             {section === "projects" || section === "experience" ? (
               <button className="btn-secondary" onClick={async () => {
                 const text = item.description || item.responsibilities || "";
-                const { data } = await api.post("/ai/generate-bullets", { resume_id: resumeId, text });
-                const next = items.slice();
-                const bullets = (data.bullets || []).join("\n");
-                next[index] = section === "projects" ? { ...item, description: bullets } : { ...item, responsibilities: bullets };
-                onChange({ ...content, [section]: next });
+                if (!text.trim()) {
+                  toast.error("Add notes first, then improve the bullets.");
+                  return;
+                }
+                try {
+                  const { data } = await api.post("/ai/generate-bullets", { resume_id: resumeId, text });
+                  const next = items.slice();
+                  const bullets = (data.bullets || []).join("\n");
+                  next[index] = section === "projects" ? { ...item, description: bullets } : { ...item, responsibilities: bullets };
+                  onChange({ ...content, [section]: next });
+                } catch (err: any) {
+                  toast.error(apiError(err, "Unable to improve these bullets."));
+                }
               }}>Improve bullets</button>
             ) : null}
           </div>

@@ -10,6 +10,10 @@ html.dark {
   color-scheme: dark;
 }
 
+html, body, #root {
+  min-height: 100%;
+}
+
 body {
   @apply bg-canvas text-ink font-sans antialiased;
 }
@@ -18,70 +22,96 @@ html.dark body {
   @apply bg-night text-slate-100;
 }
 
-.card {
-  @apply rounded-xl border border-line bg-white shadow-card;
+.skip-link {
+  @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2;
 }
 
-html.dark .card {
-  @apply border-slate-800 bg-slate-900;
-}
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-white shadow-card;
+  }
 
-.btn {
-  @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50;
-}
+  html.dark .card {
+    @apply border-slate-800 bg-slate-900;
+  }
 
-.btn-primary {
-  @apply btn bg-primary text-white hover:bg-[#183e6d];
-}
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50;
+  }
 
-.btn-secondary {
-  @apply btn border border-line bg-white text-ink hover:bg-slate-50;
-}
+  .btn-primary {
+    @apply btn bg-primary text-white shadow-sm hover:bg-[#173e6c];
+  }
 
-html.dark .btn-secondary {
-  @apply border-slate-700 bg-slate-900 text-slate-100 hover:bg-slate-800;
-}
+  .btn-secondary {
+    @apply btn border border-line bg-white text-ink hover:border-slate-300 hover:bg-slate-50;
+  }
 
-.btn-ghost {
-  @apply btn text-muted hover:bg-slate-100 hover:text-ink;
-}
+  html.dark .btn-secondary {
+    @apply border-slate-700 bg-slate-900 text-slate-100 hover:bg-slate-800;
+  }
 
-html.dark .btn-ghost {
-  @apply hover:bg-slate-800 hover:text-slate-100;
-}
+  .btn-ghost {
+    @apply btn text-muted hover:bg-slate-100 hover:text-ink;
+  }
 
-.input {
-  @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15;
-}
+  html.dark .btn-ghost {
+    @apply hover:bg-slate-800 hover:text-slate-100;
+  }
 
-html.dark .input {
-  @apply border-slate-700 bg-slate-950 text-slate-100;
-}
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/15;
+  }
 
-.label {
-  @apply mb-1.5 block text-sm font-medium text-slate-700;
-}
+  html.dark .input {
+    @apply border-slate-700 bg-slate-950 text-slate-100;
+  }
 
-html.dark .label {
-  @apply text-slate-300;
-}
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
 
-.page-title {
-  @apply font-display text-2xl font-semibold tracking-tight;
-}
+  html.dark .label {
+    @apply text-slate-300;
+  }
 
-.badge {
-  @apply inline-flex items-center rounded-full border border-line bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600;
-}
+  .page-title {
+    @apply font-display text-[1.7rem] font-semibold tracking-tight md:text-3xl;
+  }
 
-html.dark .badge {
-  @apply border-slate-700 bg-slate-800 text-slate-300;
-}
+  .badge {
+    @apply inline-flex items-center rounded-full border border-line bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600;
+  }
 
-.preview-frame {
-  @apply overflow-hidden rounded-2xl border border-line bg-slate-100 shadow-lift;
-}
+  html.dark .badge {
+    @apply border-slate-700 bg-slate-800 text-slate-300;
+  }
 
-html.dark .preview-frame {
-  @apply border-slate-800 bg-slate-900;
+  .preview-frame {
+    @apply overflow-hidden rounded-3xl border border-line bg-gradient-to-b from-slate-50 to-slate-100 shadow-lift;
+  }
+
+  html.dark .preview-frame {
+    @apply border-slate-800 from-slate-900 to-slate-950;
+  }
+
+  .nav-link {
+    @apply flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-900;
+  }
+
+  .nav-link-active {
+    @apply bg-primary/10 font-medium text-primary;
+  }
+
+  .progress-track {
+    @apply h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800;
+  }
+
+  .progress-fill {
+    @apply h-full rounded-full bg-primary;
+  }
+
+  .shell-main {
+    @apply mx-auto w-full max-w-[1400px] p-4 md:p-6 lg:p-8;
+  }
 }

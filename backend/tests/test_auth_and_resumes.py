@@ -87,5 +87,56 @@ def test_resume_ai_and_export(client):
     assert docx.content[:2] == b"PK"
 
 
+def test_templates_preview_and_themed_export(client):
+    templates = client.get("/api/v1/templates")
+    assert templates.status_code == 200
+    ids = {item["id"] for item in templates.json()}
+    assert len(ids) >= 12
+    assert "corporate-banner" in ids
+    assert "slate-sidebar" in ids
+
+    signup(client)
+    headers = {"X-CSRF-Token": client.cookies.get("rf_csrf")}
+    resume = client.post("/api/v1/resumes", json={"title": "Theme Resume", "target_role": "Frontend Developer"}, headers=headers).json()
+    content = resume["content"]
+    content["personal"]["fullName"] = "Test Student"
+    content["personal"]["email"] = "student@example.com"
+    content["summary"] = "Frontend developer focused on accessible interfaces."
+    content["skills"] = [{"name": "React", "category": "technical"}]
+    content["languages"] = [{"name": "English", "proficiency": "Fluent"}]
+    client.patch(f"/api/v1/resumes/{resume['id']}", json={"content": content}, headers=headers)
+    client.patch(f"/api/v1/resumes/{resume['id']}/settings", json={"accent_color": "#0F766E", "font_family": "Georgia"}, headers=headers)
+
+    from app.database.session import SessionLocal
+    from app.models.entities import Resume
+    from app.services.export_service import render_html
+
+    for template_id in ["professional-classic", "modern-executive", "corporate-banner", "slate-sidebar", "timeline-pro"]:
+        changed = client.patch(f"/api/v1/resumes/{resume['id']}/template", json={"template_id": template_id}, headers=headers)
+        assert changed.status_code == 200
+        db = SessionLocal()
+        try:
+            row = db.get(Resume, resume["id"])
+            html = render_html(row)
+        finally:
+            db.close()
+        assert "Test Student" in html
+        assert "#0F766E" in html
+        assert "English" in html
+        assert {
+            "professional-classic": "classic",
+            "modern-executive": "executive",
+            "corporate-banner": "banner",
+            "slate-sidebar": "slate",
+            "timeline-pro": "timeline",
+        }[template_id] in html
+        pdf = client.post(f"/api/v1/resumes/{resume['id']}/export/pdf", headers=headers)
+        assert pdf.status_code == 200
+        assert pdf.content[:4] == b"%PDF"
+        docx = client.post(f"/api/v1/resumes/{resume['id']}/export/docx", headers=headers)
+        assert docx.status_code == 200
+        assert docx.content[:2] == b"PK"
+
+
 def test_unauthorized(client):
     assert client.get("/api/v1/dashboard/statistics").status_code == 401

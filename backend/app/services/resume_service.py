@@ -28,16 +28,7 @@ from app.models.entities import (
 )
 from app.schemas.resume import DEFAULT_SECTION_ORDER, ResumeCreate, ResumeSettingsUpdate, ResumeUpdate, empty_resume_content
 from app.ai.analysis import score_resume
-
-
-TEMPLATE_NAMES = {
-    "professional-classic": "Professional Classic",
-    "modern-executive": "Modern Executive",
-    "minimal": "Minimal",
-    "tech-developer": "Tech Developer",
-    "student": "Student",
-    "creative-professional": "Creative Professional",
-}
+from app.templates.catalog import TEMPLATE_NAMES
 
 
 def utcnow() -> datetime:
@@ -76,7 +67,7 @@ def serialize_settings(settings: ResumeSettings | None) -> dict[str, Any]:
             "font_family": "Inter",
             "font_size": 11,
             "heading_size": 14,
-            "accent_color": "#4F46E5",
+            "accent_color": "#1D4E89",
             "line_spacing": 1.35,
             "page_margin": 16,
             "page_size": "A4",

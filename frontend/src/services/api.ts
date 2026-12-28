@@ -28,6 +28,13 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
+export function apiError(error: any, fallback = "Something went wrong. Please try again.") {
+  const detail = error?.response?.data?.detail;
+  if (Array.isArray(detail)) return detail[0]?.msg || fallback;
+  if (typeof detail === "string" && detail.trim()) return detail;
+  return fallback;
+}
+
 api.interceptors.response.use(
   (response) => {
     if (response.data?.csrf_token) {
@@ -35,5 +42,15 @@ api.interceptors.response.use(
     }
     return response;
   },
-  (error) => Promise.reject(error),
+  async (error) => {
+    const data = error?.response?.data;
+    if (typeof Blob !== "undefined" && data instanceof Blob) {
+      try {
+        error.response.data = JSON.parse(await data.text());
+      } catch {
+        // Keep the original blob when the body is not JSON.
+      }
+    }
+    return Promise.reject(error);
+  },
 );

@@ -69,7 +69,7 @@ class UserProfile(Base, TimestampMixin):
     default_template_id: Mapped[str] = mapped_column(String(50), default="professional-classic")
     default_font: Mapped[str] = mapped_column(String(80), default="Inter")
     default_page_size: Mapped[str] = mapped_column(String(20), default="A4")
-    default_accent_color: Mapped[str] = mapped_column(String(20), default="#4F46E5")
+    default_accent_color: Mapped[str] = mapped_column(String(20), default="#1D4E89")
     external_ai_consent: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     user: Mapped[User] = relationship(back_populates="profile")
@@ -247,7 +247,7 @@ class ResumeSettings(Base, TimestampMixin):
     font_family: Mapped[str] = mapped_column(String(80), default="Inter")
     font_size: Mapped[int] = mapped_column(Integer, default=11)
     heading_size: Mapped[int] = mapped_column(Integer, default=14)
-    accent_color: Mapped[str] = mapped_column(String(20), default="#4F46E5")
+    accent_color: Mapped[str] = mapped_column(String(20), default="#1D4E89")
     line_spacing: Mapped[float] = mapped_column(Float, default=1.35)
     page_margin: Mapped[int] = mapped_column(Integer, default=16)
     page_size: Mapped[str] = mapped_column(String(20), default="A4")
