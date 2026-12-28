@@ -1,0 +1,61 @@
+{
+  "initial_rows": 240,
+  "missing_values": {
+    "profile_id": 0,
+    "full_name": 0,
+    "target_role": 0,
+    "experience_level": 0,
+    "education": 0,
+    "degree": 0,
+    "field_of_study": 0,
+    "technical_skills": 0,
+    "soft_skills": 0,
+    "projects": 0,
+    "project_descriptions": 0,
+    "internships": 0,
+    "work_experience": 0,
+    "certifications": 0,
+    "achievements": 0,
+    "languages": 0,
+    "professional_summary": 0,
+    "split": 0,
+    "synthetic": 0
+  },
+  "duplicate_profile_ids": 0,
+  "invalid_roles": [],
+  "incomplete_removed": 0,
+  "final_rows": 240,
+  "role_distribution": {
+    "Frontend Developer": 12,
+    "Backend Developer": 12,
+    "Full-Stack Developer": 12,
+    "Software Engineer": 12,
+    "Python Developer": 12,
+    "Data Analyst": 12,
+    "Data Scientist": 12,
+    "Machine Learning Engineer": 12,
+    "AI Engineer": 12,
+    "Cybersecurity Analyst": 12,
+    "Cloud Engineer": 12,
+    "DevOps Engineer": 12,
+    "Mobile Application Developer": 12,
+    "UI/UX Designer": 12,
+    "Graphic Designer": 12,
+    "Network Engineer": 12,
+    "Database Administrator": 12,
+    "Project Manager": 12,
+    "Digital Marketing Specialist": 12,
+    "Business Analyst": 12
+  },
+  "experience_distribution": {
+    "internship": 48,
+    "fresh-graduate": 48,
+    "junior": 48,
+    "experienced": 48,
+    "student": 48
+  },
+  "split_distribution": {
+    "development": 192,
+    "evaluation": 48
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "Frontend Developer": [
+    "HTML",
+    "CSS",
+    "JavaScript",
+    "React",
+    "TypeScript",
+    "Git",
+    "Responsive Design",
+    "REST APIs",
+    "Accessibility"
+  ],
+  "Backend Developer": [
+    "Python",
+    "SQL",
+    "REST APIs",
+    "Git",
+    "PostgreSQL",
+    "Docker",
+    "Authentication",
+    "Linux"
+  ],
+  "Full-Stack Developer": [
+    "JavaScript",
+    "React",
+    "Node.js",
+    "SQL",
+    "HTML",
+    "CSS",
+    "Git",
+    "REST APIs"
+  ],
+  "Software Engineer": [
+    "Python",
+    "Data Structures",
+    "Algorithms",
+    "Git",
+    "SQL",
+    "Testing",
+    "OOP"
+  ],
+  "Python Developer": [
+    "Python",
+    "SQL",
+    "Git",
+    "FastAPI",
+    "Testing",
+    "Linux",
+    "OOP"
+  ],
+  "Data Analyst": [
+    "SQL",
+    "Excel",
+    "Python",
+    "Pandas",
+    "Data Visualization",
+    "Statistics"
+  ],
+  "Data Scientist": [
+    "Python",
+    "Statistics",
+    "Pandas",
+    "Machine Learning",
+    "SQL",
+    "NumPy"
+  ],
+  "Machine Learning Engineer": [
+    "Python",
+    "Machine Learning",
+    "Scikit-learn",
+    "Pandas",
+    "Git",
+    "SQL"
+  ],
+  "AI Engineer": [
+    "Python",
+    "Machine Learning",
+    "NLP",
+    "REST APIs",
+    "Git",
+    "PyTorch"
+  ],
+  "Cybersecurity Analyst": [
+    "Network Security",
+    "Linux",
+    "SIEM",
+    "Incident Response",
+    "Risk Assessment"
+  ],
+  "Cloud Engineer": [
+    "AWS",
+    "Linux",
+    "Docker",
+    "Networking",
+    "Git",
+    "Terraform"
+  ],
+  "DevOps Engineer": [
+    "Linux",
+    "Docker",
+    "CI/CD",
+    "Git",
+    "Monitoring",
+    "Python"
+  ],
+  "Mobile Application Developer": [
+    "React Native",
+    "REST APIs",
+    "Git",
+    "JavaScript",
+    "Mobile UI"
+  ],
+  "UI/UX Designer": [
+    "Figma",
+    "Wireframing",
+    "Prototyping",
+    "User Research",
+    "Visual Design"
+  ],
+  "Graphic Designer": [
+    "Adobe Photoshop",
+    "Adobe Illustrator",
+    "Typography",
+    "Layout Design",
+    "Branding"
+  ],
+  "Network Engineer": [
+    "TCP/IP",
+    "Routing",
+    "Switching",
+    "Network Security",
+    "Troubleshooting"
+  ],
+  "Database Administrator": [
+    "SQL",
+    "PostgreSQL",
+    "Backup and Recovery",
+    "Performance Tuning",
+    "Linux"
+  ],
+  "Project Manager": [
+    "Planning",
+    "Stakeholder Communication",
+    "Risk Management",
+    "Agile",
+    "Documentation"
+  ],
+  "Digital Marketing Specialist": [
+    "SEO",
+    "Content Marketing",
+    "Analytics",
+    "Social Media",
+    "Copywriting"
+  ],
+  "Business Analyst": [
+    "Requirements Analysis",
+    "SQL",
+    "Documentation",
+    "Excel",
+    "Process Mapping"
+  ]
+}
