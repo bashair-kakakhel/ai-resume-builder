@@ -1,0 +1,57 @@
+[
+  {
+    "case": 1,
+    "resume_id": "8f0cb113-8881-4621-9ff7-745df2345944",
+    "pdf_status": 200,
+    "docx_status": 200,
+    "pdf_header": "%PDF",
+    "docx_header": "PK",
+    "score": 75,
+    "recommendations": 8,
+    "missing_issues": 7
+  },
+  {
+    "case": 2,
+    "resume_id": "3bc70f84-499b-41af-b848-e9b2ca330b08",
+    "pdf_status": 200,
+    "docx_status": 200,
+    "pdf_header": "%PDF",
+    "docx_header": "PK",
+    "score": 80,
+    "recommendations": 8,
+    "missing_issues": 7
+  },
+  {
+    "case": 3,
+    "resume_id": "43a7f625-de89-40d3-bf7d-ad7788bb1a36",
+    "pdf_status": 200,
+    "docx_status": 200,
+    "pdf_header": "%PDF",
+    "docx_header": "PK",
+    "score": 79,
+    "recommendations": 7,
+    "missing_issues": 6
+  },
+  {
+    "case": 4,
+    "resume_id": "a9610750-0b71-47e2-9934-f58b545006eb",
+    "pdf_status": 200,
+    "docx_status": 200,
+    "pdf_header": "%PDF",
+    "docx_header": "PK",
+    "score": 82,
+    "recommendations": 5,
+    "missing_issues": 6
+  },
+  {
+    "case": 5,
+    "resume_id": "7ef067ae-2af9-4643-a390-2e175b399bbc",
+    "pdf_status": 200,
+    "docx_status": 200,
+    "pdf_header": "%PDF",
+    "docx_header": "PK",
+    "score": 69,
+    "recommendations": 7,
+    "missing_issues": 6
+  }
+]

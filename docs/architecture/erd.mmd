@@ -1,0 +1,23 @@
+erDiagram
+  users ||--|| user_profiles : has
+  users ||--o{ sessions : owns
+  users ||--o{ password_reset_tokens : owns
+  users ||--o{ resumes : owns
+  resumes ||--|| resume_personal_information : has
+  resumes ||--|| resume_settings : has
+  resumes ||--o{ resume_sections : has
+  resumes ||--o{ education : has
+  resumes ||--o{ work_experiences : has
+  resumes ||--o{ internships : has
+  resumes ||--o{ projects : has
+  resumes ||--o{ resume_skills : has
+  resumes ||--o{ certifications : has
+  resumes ||--o{ achievements : has
+  resumes ||--o{ languages : has
+  resumes ||--o{ volunteer_experiences : has
+  resumes ||--o{ custom_sections : has
+  resumes ||--o{ resume_versions : has
+  resumes ||--o{ resume_analysis : has
+  resumes ||--o{ ai_suggestions : has
+  resumes ||--o{ export_history : has
+  target_roles ||--o{ role_skills : has

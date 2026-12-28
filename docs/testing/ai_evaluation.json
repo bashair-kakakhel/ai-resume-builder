@@ -1,0 +1,8 @@
+{
+  "k": 5,
+  "profiles_evaluated": 48,
+  "precision_at_k": 0.5542,
+  "recall_at_k": 0.9861,
+  "duplicate_recommendation_rate": 0.0,
+  "limitations": "Evaluation uses held-out synthetic profiles created for this project. Scores measure internal consistency of the recommendation method, not hiring outcomes."
+}
